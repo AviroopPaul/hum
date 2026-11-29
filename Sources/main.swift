@@ -32,25 +32,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         // Refresh Lofi Girl + NCS lists in the background, at most twice a day.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.player.refreshLists() }
 
-        // Debug hook: HUM_PLAY=genre[:index] starts playback at launch.
-        if let arg = ProcessInfo.processInfo.environment["HUM_PLAY"] {
+        // Debug / bench hooks (see README "Measuring it yourself"):
+        //   HUM_PLAY=genre[:index]  start playback at launch ("none" = stay idle)
+        //   HUM_POPOVER=1 / HUM_WINDOW=1  open the popover / viewer and keep it open
+        //   HUM_SNAPSHOT=path.png [HUM_SNAP_AT=secs]  save a PNG of it, then close it
+        let env = ProcessInfo.processInfo.environment
+        let snapping = env["HUM_SNAPSHOT"] != nil
+        let snapAt = Double(env["HUM_SNAP_AT"] ?? "") ?? 5
+        if let arg = env["HUM_PLAY"] {
             let parts = arg.split(separator: ":")
             if let g = player.genres.first(where: { $0.id == parts[0] }) {
                 let i = parts.count > 1 ? Int(parts[1]) ?? 0 : 0
                 if g.stations.indices.contains(i) { player.play(g.stations[i]) }
             }
-            if ProcessInfo.processInfo.environment["HUM_POPOVER"] != nil {
+            if env["HUM_POPOVER"] != nil {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.clicked() }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.snapshot(self?.popover?.contentViewController?.view.window?.contentView) }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 7) { [weak self] in self?.popover?.performClose(nil) }
-            }
-            if ProcessInfo.processInfo.environment["HUM_WINDOW"] != nil {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.showWindow() }
-                let at = Double(ProcessInfo.processInfo.environment["HUM_SNAP_AT"] ?? "") ?? 5
-                DispatchQueue.main.asyncAfter(deadline: .now() + at) { [weak self] in
-                    self?.snapshot(self?.window?.contentView)
+                if snapping {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + snapAt) { [weak self] in
+                        self?.snapshot(self?.popover?.contentViewController?.view.window?.contentView)
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + snapAt + 2) { [weak self] in self?.popover?.performClose(nil) }
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + at + 2) { [weak self] in self?.window?.performClose(nil) }
+            }
+            if env["HUM_WINDOW"] != nil {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.showWindow() }
+                if snapping {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + snapAt) { [weak self] in
+                        self?.snapshot(self?.window?.contentView)
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + snapAt + 2) { [weak self] in self?.window?.performClose(nil) }
+                }
             }
         }
     }
@@ -217,7 +228,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     /// Debug: write a view (popover or window) to HUM_SNAPSHOT as a PNG.
     private func snapshot(_ view: NSView?) {
         guard let path = ProcessInfo.processInfo.environment["HUM_SNAPSHOT"], let v = view,
-              let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return }
+              let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(v.bounds.width * 2),
+                                         pixelsHigh: Int(v.bounds.height * 2), bitsPerSample: 8, samplesPerPixel: 4,
+                                         hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                         bytesPerRow: 0, bitsPerPixel: 0) else { return }
+        rep.size = v.bounds.size  // 2x pixels for Retina-sharp screenshots
         v.cacheDisplay(in: v.bounds, to: rep)
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
     }
