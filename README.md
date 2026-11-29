@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/viewer-idle.jpg" alt="Hum full-screen viewer: album art centred on a background tinted from the art" width="820">
+  <img src="docs/viewer-idle.jpg" alt="Hum full-screen viewer at rest: only the album art, centred on a background tinted from the art" width="820">
 </p>
 
 ## Why Hum
@@ -26,7 +26,7 @@
 - **Native and small.** Swift, AppKit, SwiftUI and AVPlayer. No Electron, no web view, no background services.
 - **Free music, sorted by mood.** Deep Focus, Lofi Beats, House Beats, Dance Beats, Bass & DnB, Synthwave, Chill Lounge, Sleep and NCS.
 - **Lives in the menu bar.** One click to change genre or station. Right-click to pause.
-- **A full-screen viewer for a second screen.** Album art in the centre, the song name below, and a background tinted from the art. Controls appear only when you move the mouse.
+- **A full-screen viewer for a second screen.** Only the album art at rest, on a background tinted from the art. The song name and controls appear when you move the mouse or pause.
 - **High quality by default.** The highest bitrate each station offers, up to 320k.
 - **No account, no tracking.** It plays public streams. Nothing else.
 
@@ -40,7 +40,7 @@ The menu bar icon is a small monkey: eyes open while playing <img src="design/me
 
 ## Install
 
-1. **Download** `Hum-1.0.0.zip` from the [latest release](https://github.com/AviroopPaul/hum/releases/latest) and unzip it.
+1. **Download** `Hum-1.0.1.zip` from the [latest release](https://github.com/AviroopPaul/hum/releases/latest) and unzip it.
 2. **Move** `Hum.app` to `/Applications`.
 3. **Open it the first time.** Hum is not notarized by Apple, so macOS blocks the first launch. Either:
    - open **System Settings > Privacy & Security**, scroll down, and click **Open Anyway** next to Hum, or
@@ -65,7 +65,7 @@ Requires macOS 14 Sonoma or later. Runs natively on Apple Silicon and Intel.
 | Menu bar icon | Right-click or Option-click | Play / pause |
 | Anywhere | Media keys, Control Center | Play / pause, next, previous |
 | Popover | Window button | Open the full-screen viewer |
-| Viewer | Move the mouse | Show controls and the stations button. They fade after about 3 s, and stay while paused |
+| Viewer | Move the mouse | Show the song name, controls and the stations button. They fade after about 3 s, and stay while paused |
 | Viewer | Space, ← / → | Play / pause, previous / next |
 | Viewer | ⌃⌘F or double-click | Toggle full screen (the display stays awake in full screen) |
 | Viewer | Esc | Close the stations drawer |
