@@ -3,7 +3,7 @@
 # Faster local build for your own Mac only:  ARCHS=arm64 ./build.sh
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION=1.0.0
+VERSION=1.0.1
 ARCHS=${ARCHS:-"arm64 x86_64"}
 APP=build/Hum.app
 rm -rf "$APP"

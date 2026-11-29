@@ -42,8 +42,11 @@ struct ViewerView: View {
                                     Text(text.sub)
                                         .font(.system(size: titleSize * 0.42, weight: .medium))
                                         .lineLimit(1)
-                                        .opacity(chrome ? 0.72 : 0)
+                                        .opacity(0.72)
                                 }
+                                // At rest only the art shows. Title comes up with the controls (hover or paused).
+                                .opacity(chrome ? 1 : 0)
+                                .offset(y: chrome ? 0 : 8)
                                 .frame(width: stageW - 96)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .offset(y: titleSize * 0.8)
